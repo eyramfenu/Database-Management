@@ -1,0 +1,359 @@
+Name: Eyram Fenu
+ID: 31122028
+Cohort C
+
+
+Question 7.24
+
+
+MariaDB [(none)]> CREATE DATABASE ProjectsDB;
+Query OK, 1 row affected (0.001 sec)
+
+MariaDB [(none)]> USE ProjectsDB;
+Database changed
+MariaDB [ProjectsDB]> CREATE TABLE Employee (
+    ->     empNo VARCHAR(10) PRIMARY KEY,
+    ->     fName VARCHAR(30) NOT NULL,
+    ->     lName VARCHAR(30) NOT NULL,
+    ->     address VARCHAR(100),
+    ->     DOB DATE,
+    ->     sex CHAR(1) NOT NULL,
+    ->     position VARCHAR(30) NOT NULL,
+    ->     deptNo VARCHAR(10)
+    -> );
+Query OK, 0 rows affected (0.042 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> CREATE TABLE Department (
+    ->     deptNo VARCHAR(10) PRIMARY KEY,
+    ->     deptName VARCHAR(50) NOT NULL,
+    ->     mgrEmpNo VARCHAR(10) NOT NULL,
+    ->     FOREIGN KEY (mgrEmpNo) REFERENCES Employee(empNo)
+    -> );
+Query OK, 0 rows affected (0.025 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> ALTER TABLE Employee
+    -> ADD CONSTRAINT fk_employee_department
+    -> FOREIGN KEY (deptNo) REFERENCES Department(deptNo);
+Query OK, 0 rows affected (0.059 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> CREATE TABLE Project (
+    ->     projNo VARCHAR(10) PRIMARY KEY,
+    ->     projName VARCHAR(50) NOT NULL,
+    ->     deptNo VARCHAR(10) NOT NULL,
+    ->     FOREIGN KEY (deptNo) REFERENCES Department(deptNo)
+    -> );
+Query OK, 0 rows affected (0.019 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> CREATE TABLE WorksOn (
+    ->     empNo VARCHAR(10),
+    ->     projNo VARCHAR(10),
+    ->     dateWorked DATE,
+    ->     hoursWorked DECIMAL(4,2) NOT NULL,
+    ->     PRIMARY KEY (empNo, projNo, dateWorked),
+    ->     FOREIGN KEY (empNo) REFERENCES Employee(empNo),
+    ->     FOREIGN KEY (projNo) REFERENCES Project(projNo)
+    -> );
+Query OK, 0 rows affected (0.017 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SHOW TABLES;
++----------------------+
+| Tables_in_projectsdb |
++----------------------+
+| department           |
+| employee             |
+| project              |
+| workson              |
++----------------------+
+4 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]>
+
+MariaDB [ProjectsDB]> INSERT INTO Employee
+    -> VALUES
+    -> ('E1', 'Ama', 'Mensah', 'Accra', '1990-04-12', 'F', 'Manager', NULL),
+    -> ('E2', 'Kojo', 'Boateng', 'Kumasi', '1995-06-20', 'M', 'Software Developer', NULL),
+    -> ('E3', 'Efua', 'Darko', 'Tema', '1993-09-15', 'F', 'Analyst', NULL),
+    -> ('E4', 'Kwame', 'Owusu', 'Cape Coast', '1988-11-02', 'M', 'Manager', NULL),
+    -> ('E5', 'Akosua', 'Appiah', 'Takoradi', '1997-02-08', 'F', 'Team Leader', NULL);
+Query OK, 5 rows affected (0.003 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> INSERT INTO Department
+    -> VALUES
+    -> ('D1', 'Software Development', 'E1'),
+    -> ('D2', 'Data Analytics', 'E4');
+Query OK, 2 rows affected (0.004 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> UPDATE Employee
+    -> SET deptNo = 'D1'
+    -> WHERE empNo IN ('E1', 'E2', 'E5');
+Query OK, 3 rows affected (0.002 sec)
+Rows matched: 3  Changed: 3  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> UPDATE Employee
+    -> SET deptNo = 'D2'
+    -> WHERE empNo IN ('E3', 'E4');
+Query OK, 2 rows affected (0.001 sec)
+Rows matched: 2  Changed: 2  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> INSERT INTO Project
+    -> VALUES
+    -> ('SCCS', 'School Course Control System', 'D1'),
+    -> ('PAYR', 'Payroll System', 'D1'),
+    -> ('DATA', 'Data Warehouse Project', 'D2');
+Query OK, 3 rows affected (0.002 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> INSERT INTO WorksOn
+    -> VALUES
+    -> ('E1', 'SCCS', '2026-06-01', 8),
+    -> ('E1', 'SCCS', '2026-06-02', 6),
+    -> ('E2', 'SCCS', '2026-06-01', 7),
+    -> ('E2', 'PAYR', '2026-06-03', 5),
+    -> ('E3', 'DATA', '2026-06-01', 8),
+    -> ('E4', 'DATA', '2026-06-02', 6),
+    -> ('E5', 'PAYR', '2026-06-04', 4);
+Query OK, 7 rows affected (0.002 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SELECT * FROM Employee;
++-------+--------+---------+------------+------------+-----+--------------------+--------+
+| empNo | fName  | lName   | address    | DOB        | sex | position           | deptNo |
++-------+--------+---------+------------+------------+-----+--------------------+--------+
+| E1    | Ama    | Mensah  | Accra      | 1990-04-12 | F   | Manager            | D1     |
+| E2    | Kojo   | Boateng | Kumasi     | 1995-06-20 | M   | Software Developer | D1     |
+| E3    | Efua   | Darko   | Tema       | 1993-09-15 | F   | Analyst            | D2     |
+| E4    | Kwame  | Owusu   | Cape Coast | 1988-11-02 | M   | Manager            | D2     |
+| E5    | Akosua | Appiah  | Takoradi   | 1997-02-08 | F   | Team Leader        | D1     |
++-------+--------+---------+------------+------------+-----+--------------------+--------+
+5 rows in set (0.000 sec)
+
+MariaDB [ProjectsDB]> SELECT * FROM Department;
++--------+----------------------+----------+
+| deptNo | deptName             | mgrEmpNo |
++--------+----------------------+----------+
+| D1     | Software Development | E1       |
+| D2     | Data Analytics       | E4       |
++--------+----------------------+----------+
+2 rows in set (0.000 sec)
+
+MariaDB [ProjectsDB]> SELECT * FROM Project;
++--------+------------------------------+--------+
+| projNo | projName                     | deptNo |
++--------+------------------------------+--------+
+| DATA   | Data Warehouse Project       | D2     |
+| PAYR   | Payroll System               | D1     |
+| SCCS   | School Course Control System | D1     |
++--------+------------------------------+--------+
+3 rows in set (0.000 sec)
+
+MariaDB [ProjectsDB]> SELECT * FROM WorksOn;
++-------+--------+------------+-------------+
+| empNo | projNo | dateWorked | hoursWorked |
++-------+--------+------------+-------------+
+| E1    | SCCS   | 2026-06-01 |        8.00 |
+| E1    | SCCS   | 2026-06-02 |        6.00 |
+| E2    | PAYR   | 2026-06-03 |        5.00 |
+| E2    | SCCS   | 2026-06-01 |        7.00 |
+| E3    | DATA   | 2026-06-01 |        8.00 |
+| E4    | DATA   | 2026-06-02 |        6.00 |
+| E5    | PAYR   | 2026-06-04 |        4.00 |
++-------+--------+------------+-------------+
+7 rows in set (0.000 sec)
+
+MariaDB [ProjectsDB]>
+
+Question 7.25
+
+MariaDB [ProjectsDB]> CREATE VIEW FemaleManagerProjects AS
+    -> SELECT p.projNo, p.projName, p.deptNo
+    -> FROM Project p
+    -> JOIN Department d ON p.deptNo = d.deptNo
+    -> JOIN Employee e ON d.mgrEmpNo = e.empNo
+    -> WHERE e.sex = 'F'
+    -> AND e.position = 'Manager';
+Query OK, 0 rows affected (0.010 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SELECT * FROM FemaleManagerProjects;
++--------+------------------------------+--------+
+| projNo | projName                     | deptNo |
++--------+------------------------------+--------+
+| PAYR   | Payroll System               | D1     |
+| SCCS   | School Course Control System | D1     |
++--------+------------------------------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]>
+
+Question 7.26
+
+
+MariaDB [ProjectsDB]> CREATE VIEW FemaleManagerProjects AS
+    -> SELECT p.projNo, p.projName, p.deptNo
+    -> FROM Project p
+    -> JOIN Department d ON p.deptNo = d.deptNo
+    -> JOIN Employee e ON d.mgrEmpNo = e.empNo
+    -> WHERE e.sex = 'F'
+    -> AND e.position = 'Manager';
+Query OK, 0 rows affected (0.010 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SELECT * FROM FemaleManagerProjects;
++--------+------------------------------+--------+
+| projNo | projName                     | deptNo |
++--------+------------------------------+--------+
+| PAYR   | Payroll System               | D1     |
+| SCCS   | School Course Control System | D1     |
++--------+------------------------------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]> CREATE VIEW EmployeeProjectDetails AS
+    -> SELECT e.empNo, e.fName, e.lName, p.projName, w.hoursWorked
+    -> FROM Employee e
+    -> JOIN WorksOn w ON e.empNo = w.empNo
+    -> JOIN Project p ON w.projNo = p.projNo;
+Query OK, 0 rows affected (0.033 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SELECT * FROM EmployeeProjectDetails;
++-------+--------+---------+------------------------------+-------------+
+| empNo | fName  | lName   | projName                     | hoursWorked |
++-------+--------+---------+------------------------------+-------------+
+| E3    | Efua   | Darko   | Data Warehouse Project       |        8.00 |
+| E4    | Kwame  | Owusu   | Data Warehouse Project       |        6.00 |
+| E2    | Kojo   | Boateng | Payroll System               |        5.00 |
+| E5    | Akosua | Appiah  | Payroll System               |        4.00 |
+| E1    | Ama    | Mensah  | School Course Control System |        8.00 |
+| E1    | Ama    | Mensah  | School Course Control System |        6.00 |
+| E2    | Kojo   | Boateng | School Course Control System |        7.00 |
++-------+--------+---------+------------------------------+-------------+
+7 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]>
+
+Question 7.27
+
+CREATE VIEW EmpProject(empNo, projNo, totalHours)
+AS
+SELECT w.empNo, w.projNo, SUM(w.hoursWorked)
+FROM Employee e, Project p, WorksOn w
+WHERE e.empNo = w.empNo
+AND p.projNo = w.projNo
+GROUP BY w.empNo, w.projNo;
+
+MariaDB [ProjectsDB]> SELECT *
+    -> FROM EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+| E1    | SCCS   |      14.00 |
+| E2    | PAYR   |       5.00 |
+| E2    | SCCS   |       7.00 |
+| E3    | DATA   |       8.00 |
+| E4    | DATA   |       6.00 |
+| E5    | PAYR   |       4.00 |
++-------+--------+------------+
+6 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]>
+
+
+MariaDB [ProjectsDB]> SELECT projNo
+    -> FROM EmpProject
+    -> WHERE projNo = 'SCCS';
++--------+
+| projNo |
++--------+
+| SCCS   |
+| SCCS   |
++--------+
+2 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]> SELECT COUNT(projNo) AS projectCount
+    -> FROM EmpProject
+    -> WHERE empNo = 'E1';
++--------------+
+| projectCount |
++--------------+
+|            1 |
++--------------+
+1 row in set (0.002 sec)
+
+MariaDB [ProjectsDB]> SELECT empNo, SUM(totalHours) AS totalEmployeeHours
+    -> FROM EmpProject
+    -> GROUP BY empNo;
++-------+--------------------+
+| empNo | totalEmployeeHours |
++-------+--------------------+
+| E1    |              14.00 |
+| E2    |              12.00 |
+| E3    |               8.00 |
+| E4    |               6.00 |
+| E5    |               4.00 |
++-------+--------------------+
+5 rows in set (0.001 sec)
+
+
+MariaDB [ProjectsDB]> CREATE TABLE Part (
+    ->     partNo VARCHAR(10),
+    ->     contract VARCHAR(20),
+    ->     partCost DECIMAL(8,2),
+    ->     PRIMARY KEY (partNo, contract)
+    -> );
+Query OK, 0 rows affected (0.038 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> INSERT INTO Part
+    -> VALUES
+    -> ('P1', 'C1', 1200),
+    -> ('P1', 'C2', 900),
+    -> ('P2', 'C1', 1500),
+    -> ('P3', 'C1', 700),
+    -> ('P4', 'C3', 2500);
+Query OK, 5 rows affected (0.003 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> CREATE VIEW ExpensiveParts(partNo)
+    -> AS
+    -> SELECT DISTINCT partNo
+    -> FROM Part
+    -> WHERE partCost > 1000;
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [ProjectsDB]>
+MariaDB [ProjectsDB]> SELECT * FROM ExpensiveParts;
++--------+
+| partNo |
++--------+
+| P1     |
+| P2     |
+| P4     |
++--------+
+3 rows in set (0.001 sec)
+
+MariaDB [ProjectsDB]>
+
+A materialized view stores the result of the view physically. For ExpensiveParts, the database stores all part numbers whose partCost is greater than 1000.
+
+If a new part is inserted with partCost greater than 1000, the partNo must be added to the materialized view.
+
+If a partCost is updated from 1000 or below to above 1000, the partNo must be added. If it is updated from above 1000 to 1000 or below, the partNo must be removed only if no other row for that same partNo still has partCost greater than 1000.
+
+If a part row is deleted and it had partCost greater than 1000, the system must check whether another row for the same partNo still has partCost greater than 1000. If none exists, the partNo should be removed from the materialized view.
+
+The materialized view can be maintained without accessing the base table when the inserted or updated row alone gives enough information. However, for deletes or reductions in price, the base table may need to be checked to confirm whether another expensive row for the same partNo still exists.
